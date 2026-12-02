@@ -1,0 +1,36 @@
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: meetflow-mongodb
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+      - ./meetflow-backend/mongo-backup:/backup:ro
+
+  backend:
+    build:
+      context: ./meetflow-backend
+    container_name: meetflow-backend
+    restart: unless-stopped
+    env_file:
+      - ./meetflow-backend/.env
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/meetflow
+      PORT: 5000
+    depends_on:
+      - mongodb
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build:
+      context: ./meetflow-ai
+    container_name: meetflow-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo_data:
